@@ -820,6 +820,7 @@ app.post(
     const storage = String(req.body?.storage || "").trim()
     const color = String(req.body?.color || "").trim()
     const colorHex = String(req.body?.colorHex || "").trim()
+    const sellerRating = Number(req.body?.sellerRating || 5)
     const descripcion = String(req.body?.descripcion || "").trim()
     const offerPrice = Number(req.body?.offerPrice)
     const batteryHealth = req.body?.batteryHealth ? Number(req.body.batteryHealth) : null
@@ -1019,7 +1020,10 @@ app.post(
 
     const estado = String(req.body?.estado || "").trim()
     const storage = String(req.body?.storage || "").trim()
+    const carrier = String(req.body?.carrier || "").trim()
     const color = String(req.body?.color || "").trim()
+    const colorHex = String(req.body?.colorHex || "").trim()
+    const sellerRating = Number(req.body?.sellerRating || 5)
     const descripcion = String(req.body?.descripcion || "").trim()
     const offerPrice = Number(req.body?.offerPrice)
     const batteryHealthRaw = req.body?.batteryHealth ? Number(req.body.batteryHealth) : null
@@ -1046,10 +1050,9 @@ app.post(
     const coverSig = coverFile ? fileSignature(coverFile) : ""
     const imageFiles = uniqFiles(rawImageFiles).filter((f) => !coverSig || fileSignature(f) !== coverSig)
 
-    const coverUrl = coverFile ? `/uploads/products/${product.slug}/${coverFile.filename}` : ""
-    const added = imageFiles.map((f) => `/uploads/products/${product.slug}/${f.filename}`)
-
-    const offerImages = uniqStrings([coverUrl, ...added].filter(Boolean))
+    const coverUrl = await saveUploadBufferToProductFolder(product.slug, coverFile)
+    const addedUrls = await Promise.all(imageFiles.map(f => saveUploadBufferToProductFolder(product.slug, f)))
+    const offerImages = uniqStrings([coverUrl, ...addedUrls].filter(Boolean))
     if (!offerImages.length) {
       return res.status(400).redirect(withErrorParam(`/admin/productos/${product.slug}`, "Falta al menos una imagen para esta publicación"))
     }
@@ -1062,8 +1065,10 @@ app.post(
       code: String(req.body?.code || "").trim() || `ADM${Date.now()}`,
       condition: estado,
       storage,
+      carrier,
       color,
       colorHex,
+      sellerRating,
       description: descripcion,
       images: offerImages,
       batteryHealth,
@@ -1088,9 +1093,8 @@ app.get("/admin/productos/:slug/cover-upload", protect, requireAdmin, (req, res)
 app.post("/admin/productos/:slug/cover-upload", protect, requireAdmin, upload.single("cover"), async (req, res) => {
   const product = await getProductBySlug(req.params.slug)
   if (!product) return res.status(404).redirect("/admin/productos")
-  if (!req.file) return res.redirect(`/admin/productos/${product.slug}`)
-
-  const coverUrl = `/uploads/products/${product.slug}/${req.file.filename}`
+  const coverUrl = await saveUploadBufferToProductFolder(product.slug, req.file)
+  if (!coverUrl) return res.redirect(`/admin/productos/${product.slug}`)
   if (!Array.isArray(product.images)) product.images = []
   const rest = product.images.filter((u) => u && u !== coverUrl)
   product.images = [coverUrl, ...rest]
@@ -1109,8 +1113,8 @@ app.post("/admin/productos/:slug/images-upload", protect, requireAdmin, upload.a
 
   const cover = product.images[0] || ""
   const next = product.images.slice(1)
-  const added = files.map((f) => `/uploads/products/${product.slug}/${f.filename}`)
-  const merged = [...next, ...added].filter(Boolean)
+  const addedUrls = await Promise.all(files.map(f => saveUploadBufferToProductFolder(product.slug, f)))
+  const merged = [...next, ...addedUrls].filter(Boolean)
 
   const seen = new Set()
   const unique = merged.filter((u) => {

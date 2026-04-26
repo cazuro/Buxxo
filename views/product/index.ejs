@@ -16,10 +16,10 @@
 
     <div class="row g-4 mt-1">
       <div class="col-12">
-        <div class="row g-3">
+        <div class="row g-2 g-md-3">
           <% offers.forEach((o, idx) => { %>
             <% const offerMainImage = (o && Array.isArray(o.images) && o.images[0]) ? o.images[0] : mainImage %>
-            <div class="col-12 col-md-6">
+            <div class="col-6 col-md-6">
               <div class="offer-card rounded-4 border bg-white shadow-sm p-3 h-100 js-open-product-modal" role="button" tabindex="0" data-offer-index="<%= idx %>">
                 <div class="offer-main">
                   <div class="offer-thumb-wrap">
@@ -36,8 +36,22 @@
                     </div>
 
                     <div class="offer-seller">
-                      <div class="offer-seller-left">
-                        <div class="offer-price ms-0"><%= o.price ? `$${o.price}` : product.price %></div>
+                      <div class="offer-seller-left d-flex align-items-center gap-2">
+                        <div class="offer-price"><%= o.price ? `$${o.price}` : product.price %></div>
+                        <% const sr = Number(o.sellerRating || 0) %>
+                        <% if (sr > 0) { %>
+                          <div class="offer-seller-stars" title="Calidad Estética: <%= sr %>/5">
+                            <% for (let i = 1; i <= 5; i++) { %>
+                              <% if (i <= Math.floor(sr)) { %>
+                                <i class="bi bi-star-fill"></i>
+                              <% } else if (i - 0.5 <= sr) { %>
+                                <i class="bi bi-star-half"></i>
+                              <% } else { %>
+                                <i class="bi bi-star"></i>
+                              <% } %>
+                            <% } %>
+                          </div>
+                        <% } %>
                       </div>
                     </div>
 
@@ -93,9 +107,8 @@
                 <div class="product-quickview-info">
                   <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
                     <div class="product-quickview-price" id="productQuickViewPrice"></div>
-                    <div class="product-quickview-rating">
-                      <span class="offer-seller-stars" id="productQuickViewStars" aria-label="Calificación"></span>
-                      <span class="offer-seller-count" id="productQuickViewReviews"></span>
+                    <div class="product-quickview-rating d-flex align-items-center gap-2">
+                      <div class="offer-seller-stars" id="productQuickViewStars"></div>
                     </div>
                   </div>
 
@@ -237,7 +250,6 @@
 
       var starsEl = document.getElementById("productQuickViewStars")
       renderStars(starsEl, offer.sellerRating || 0)
-      setText("productQuickViewReviews", String(Number(offer.sellerReviews || 0)))
 
       var chipsWrap = document.getElementById("productQuickViewChips")
       clearNode(chipsWrap)
