@@ -1,0 +1,108 @@
+<%- include('../partials/header') %>
+ <main class="py-4">
+    <div class="container">
+      <!-- Hero con video -->
+      <div class="rounded-4 overflow-hidden shadow-sm position-relative mb-4">
+        <video src="/img/serie pro.mp4" class="w-100" autoplay muted loop playsinline style="max-height: 380px; object-fit: cover; transform: scale(1.05);"></video>
+        <div class="position-absolute bottom-0 start-0 p-4 text-white">
+          <h1 class="fw-bold mb-2">Serie iPhone Pro</h1>
+          <p class="mb-3">Del 14 Pro al 16 Pro Max: potencia, diseño y cámaras profesionales.</p>
+          <a href="#catalogo" class="btn btn-primary btn-sm"><i class="bi bi-lightning-charge me-1"></i> Ver catálogo</a>
+        </div>
+      </div>
+
+      <!-- Catálogo -->
+      <section id="catalogo" class="mt-4">
+        <div class="row g-4">
+         
+
+          <!-- iPhone 14 Pro (3D) -->
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card rounded-4 shadow-sm overflow-hidden h-100">
+              <div class="position-relative bg-light" style="height: 220px;">
+                <img src="/img/14pro.png" alt="iPhone 14 Pro" class="w-100" style="height: 220px; object-fit: contain;" />
+                <!-- badge eliminado: 3D -->
+              </div>
+              <div class="card-body">
+                <h5 class="card-title">iPhone 14 Pro</h5>
+                <ul class="list-inline text-muted small mb-3">
+                  <li class="list-inline-item"><i class="bi bi-cpu me-1"></i> A16 Bionic</li>
+                  <li class="list-inline-item"><i class="bi bi-camera me-1"></i> 48MP Pro</li>
+                  <li class="list-inline-item"><i class="bi bi-lightning-charge me-1"></i> MagSafe</li>
+                </ul>
+                <a class="cssbuttons-io-button" href="/producto/iphone-14-pro" role="button">
+                  Ver más
+                  <div class="icon">
+                    <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M0 0h24v24H0z" fill="none"></path>
+                      <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"></path>
+                    </svg>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- iPhone 15 Pro -->
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card rounded-4 shadow-sm overflow-hidden h-100">
+              <div class="position-relative" style="background: #61616110;">
+                <img src="/img/15pro.png" alt="iPhone 15 Pro" class="w-100" style="height: 220px; object-fit: contain;" />
+                <!-- badge eliminado: Titanio -->
+              </div>
+              <div class="card-body">
+                <h5 class="card-title">iPhone 15 Pro</h5>
+                <ul class="list-inline text-muted small mb-3">
+                  <li class="list-inline-item"><i class="bi bi-cpu me-1"></i> A17 Pro</li>
+                  <li class="list-inline-item"><i class="bi bi-usb-symbol me-1"></i> USB-C</li>
+                  <li class="list-inline-item"><i class="bi bi-camera-video me-1"></i> Video Pro</li>
+                </ul>
+                <a class="cssbuttons-io-button" href="/producto/iphone-15-pro" role="button">
+                  Ver más
+                  <div class="icon">
+                    <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M0 0h24v24H0z" fill="none"></path>
+                      <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"></path>
+                    </svg>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- iPhone 16 Pro Max (3D placeholder) -->
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card rounded-4 shadow-sm overflow-hidden h-100">
+              <div class="position-relative" style="background: #ffffff10;">
+                <img src="/img/16pro.png" alt="iPhone 16 Pro " class="w-100" style="height: 220px; object-fit: contain;" />
+                <!-- badge eliminado: Nuevo -->
+              </div>
+              <div class="card-body">
+                <h5 class="card-title">iPhone 16 Pro </h5>
+                <ul class="list-inline text-muted small mb-3">
+                  <li class="list-inline-item"><i class="bi bi-cpu me-1"></i> A18 Pro</li>
+                  <li class="list-inline-item"><i class="bi bi-camera me-1"></i> Teleobjetivo mejorado</li>
+                  <li class="list-inline-item"><i class="bi bi-geo-alt me-1"></i> IA en cámara</li>
+                </ul>
+                <a class="cssbuttons-io-button" href="/producto/iphone-16-pro" role="button">
+                  Ver más
+                  <div class="icon">
+                    <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M0 0h24v24H0z" fill="none"></path>
+                      <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"></path>
+                    </svg>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+
+     
+
+        </div>
+      </section>
+    </div>
+  </main>
+<%- include('../partials/footer') %>
+</body>
+</html>

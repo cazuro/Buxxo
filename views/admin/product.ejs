@@ -1,0 +1,276 @@
+<%- include('../partials/header') %>
+<% const sectionSlug = String(product.sectionSlug || '') %>
+<% const backUrl = sectionSlug ? (`/admin/sections/${sectionSlug}/admin`) : '/admin/productos?serie=todos' %>
+<main class="py-4">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <div class="text-muted small">
+          <a href="/admin" class="text-decoration-none">Administración</a>
+          <span class="mx-2">/</span>
+          <a href="<%= backUrl %>" class="text-decoration-none">Productos</a>
+          <span class="mx-2">/</span>
+          <span><%= product.name %></span>
+        </div>
+        <h1 class="h3 m-0"><%= product.name %></h1>
+      </div>
+      <a class="btn btn-outline-secondary" href="<%= backUrl %>">Volver</a>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Agregar oferta a <%= product.name %></h2>
+            <% if (typeof error !== 'undefined' && error) { %>
+              <div class="alert alert-danger py-2 px-3"><%= error %></div>
+            <% } %>
+            <form method="POST" action="/admin/productos/<%= product.slug %>/quick-add" enctype="multipart/form-data" class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Foto de portada</label>
+                <input class="form-control" type="file" name="cover" accept="image/*" <%= (product.images && product.images[0]) ? '' : 'required' %> />
+                <div class="form-text">Si ya hay portada, es opcional.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Fotos del producto</label>
+                <input class="form-control" type="file" name="images" accept="image/*" multiple />
+                <div class="form-text">Puedes seleccionar varias imágenes.</div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select" required>
+                  <option value="Nuevo">Nuevo</option>
+                  <option value="Semi nuevo">Semi nuevo</option>
+                  <option value="Usado">Usado</option>
+                  <option value="Desgastado">Desgastado</option>
+                </select>
+              </div>
+
+              <% if (section && section.adminModel === 'celular') { %>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Almacenamiento</label>
+                  <select name="storage" class="form-select" required>
+                    <option value="128gb">128gb</option>
+                    <option value="256gb">256gb</option>
+                    <option value="512gb">512gb</option>
+                    <option value="1T">1T</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Color (Nombre)</label>
+                  <input name="color" class="form-control" placeholder="Ej: Negro" required />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Color HEX</label>
+                  <input name="colorHex" class="form-control" value="#111827" placeholder="#111827" required />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Porcentaje de batería</label>
+                  <input name="batteryHealth" class="form-control" type="number" min="0" max="100" step="1" required />
+                </div>
+              <% } %>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">Precio ($)</label>
+                <input name="offerPrice" class="form-control" type="number" min="0" step="1" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Descripción</label>
+                <textarea name="descripcion" class="form-control" rows="3" required></textarea>
+              </div>
+              <div class="col-12 d-grid">
+                <button class="btn btn-primary">Agregar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Datos del modelo</h2>
+            <form method="POST" action="/admin/productos/<%= product.slug %>/update" class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Nombre</label>
+                <input name="name" class="form-control" value="<%= product.name %>" required />
+              </div>
+
+              <% if (section && section.adminModel === 'audifonos') { %>
+                <div class="col-12">
+                  <label class="form-label">Modelo</label>
+                  <input name="series" class="form-control" value="<%= product.series %>" required />
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Marca</label>
+                  <input name="brand" class="form-control" value="<%= product.brand || '' %>" />
+                </div>
+              <% } else { %>
+                <div class="col-12">
+                  <label class="form-label">Serie</label>
+                  <input name="series" class="form-control" value="<%= product.series %>" required />
+                </div>
+              <% } %>
+
+              <div class="col-12">
+                <label class="form-label">Precio (texto)</label>
+                <input name="price" class="form-control" value="<%= product.price %>" />
+              </div>
+
+              <% if (section && section.adminModel === 'celular') { %>
+                <div class="col-12 col-md-4">
+                  <label class="form-label">Desde ($)</label>
+                  <input name="startingAt" class="form-control" type="number" min="0" step="1" value="<%= product.startingAt %>" />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label">Rating</label>
+                  <input name="rating" class="form-control" type="number" min="0" max="5" step="0.1" value="<%= product.rating %>" />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="form-label">Reseñas</label>
+                  <input name="reviewCount" class="form-control" type="number" min="0" step="1" value="<%= product.reviewCount %>" />
+                </div>
+              <% } %>
+
+              <div class="col-12 d-grid">
+                <button class="btn btn-primary">Guardar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-3">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="fw-semibold">Portada</div>
+              <a class="btn btn-sm btn-outline-secondary" href="/producto/<%= product.slug %>" target="_blank" rel="noreferrer">Ver producto</a>
+            </div>
+            <div class="ratio ratio-1x1 rounded-4 overflow-hidden bg-light">
+              <% if (product.images && product.images[0]) { %>
+                <img src="<%= product.images[0] %>" alt="<%= product.name %>" style="width:100%;height:100%;object-fit:contain;">
+              <% } else { %>
+                <div class="d-flex align-items-center justify-content-center text-muted">Sin portada</div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h2 class="h5 m-0">Ofertas</h2>
+              <span class="badge text-bg-light"><%= (product.offers || []).length %></span>
+            </div>
+
+            <div class="accordion" id="offersAccordion">
+              <% (product.offers || []).forEach(function (o, idx) { %>
+                <div class="accordion-item">
+                  <h3 class="accordion-header" id="offerHeading-<%= idx %>">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#offerCollapse-<%= idx %>" aria-expanded="false" aria-controls="offerCollapse-<%= idx %>">
+                      <span class="me-2">Oferta <%= idx + 1 %></span>
+                      <span class="text-muted small"><%= o.code || '' %></span>
+                      <span class="ms-auto fw-semibold">$<%= o.price || 0 %></span>
+                    </button>
+                  </h3>
+                  <div id="offerCollapse-<%= idx %>" class="accordion-collapse collapse" aria-labelledby="offerHeading-<%= idx %>" data-bs-parent="#offersAccordion">
+                    <div class="accordion-body">
+                      <form method="POST" action="/admin/productos/<%= product.slug %>/offers/<%= idx %>/update" class="row g-3">
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Código</label>
+                          <input name="code" class="form-control" value="<%= o.code || '' %>" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Precio ($)</label>
+                          <input name="price" class="form-control" type="number" min="0" step="1" value="<%= o.price || 0 %>" />
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Estado</label>
+                          <input name="condition" class="form-control" value="<%= o.condition || '' %>" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Almacenamiento</label>
+                          <input name="storage" class="form-control" value="<%= o.storage || '' %>" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Batería (%)</label>
+                          <input name="batteryHealth" class="form-control" type="number" min="0" max="100" step="1" value="<%= (o.batteryHealth === 0 || o.batteryHealth) ? o.batteryHealth : '' %>" />
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Carrier</label>
+                          <input name="carrier" class="form-control" value="<%= o.carrier || '' %>" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Modelo</label>
+                          <input name="model" class="form-control" value="<%= o.model || '' %>" />
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Color</label>
+                          <input name="color" class="form-control" value="<%= o.color || '' %>" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Color HEX</label>
+                          <input name="colorHex" class="form-control" value="<%= o.colorHex || '' %>" placeholder="#111827" />
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Ubicación</label>
+                          <input name="location" class="form-control" value="<%= o.location || '' %>" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Garantía</label>
+                          <input name="warranty" class="form-control" value="<%= o.warranty || '' %>" />
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Vendedor</label>
+                          <input name="sellerName" class="form-control" value="<%= o.sellerName || '' %>" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Tipo vendedor</label>
+                          <input name="sellerType" class="form-control" value="<%= o.sellerType || '' %>" />
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Rating vendedor</label>
+                          <input name="sellerRating" class="form-control" type="number" min="0" max="5" step="0.1" value="<%= o.sellerRating || 0 %>" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="form-label">Reseñas vendedor</label>
+                          <input name="sellerReviews" class="form-control" type="number" min="0" step="1" value="<%= o.sellerReviews || 0 %>" />
+                        </div>
+
+                        <div class="col-12">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="verified" id="verified-<%= idx %>" <%= o.verified ? 'checked' : '' %>>
+                            <label class="form-check-label" for="verified-<%= idx %>">Verificado</label>
+                          </div>
+                        </div>
+
+                        <div class="col-12 d-flex gap-2">
+                          <button class="btn btn-primary">Guardar</button>
+                        </div>
+                      </form>
+
+                      <form method="POST" action="/admin/productos/<%= product.slug %>/offers/<%= idx %>/delete" class="mt-3">
+                        <button class="btn btn-outline-danger">Eliminar oferta</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              <% }) %>
+              <% if (!(product.offers || []).length) { %>
+                <div class="text-muted">No hay ofertas todavía.</div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>

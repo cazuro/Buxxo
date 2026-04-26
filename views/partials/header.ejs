@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buxxo</title>
+  <link rel="icon" href="/img/buxxo.png" type="image/png" sizes="512x512">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+  <link href="/css/index.css" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar navbar-light navbar-soft py-2 bg-white border-bottom sticky-top">
+    <div class="container">
+      <div class="d-flex align-items-center w-100 gap-3">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <img src="/img/buxxo.png" alt="Buxxo" class="navbar-brand-img me-2" />
+        </a>
+
+        <div class="header-nav-wrap">
+          <div class="d-flex align-items-center py-2 gap-2 header-nav-row">
+            <button class="btn btn-outline-secondary d-flex align-items-center" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCategorias" aria-controls="offcanvasCategorias">
+              <i class="bi bi-list me-2"></i> Categorías
+            </button>
+            <ul class="nav nav-pills overflow-auto flex-nowrap ms-2">
+              <li class="nav-item"><a class="nav-link<%= currentPath === '/' ? ' active' : '' %>" href="/">Inicio</a></li>
+              <li class="nav-item"><a class="nav-link<%= currentPath === '/iphone-pro' ? ' active' : '' %>" href="/iphone-pro">iPhone Pro</a></li>
+              <li class="nav-item"><a class="nav-link<%= currentPath === '/iphone-pro-max' ? ' active' : '' %>" href="/iphone-pro-max">iPhone Pro Max</a></li>
+              <% (dynamicSections || []).forEach(function(section){ %>
+                <li class="nav-item">
+                  <a class="nav-link<%= currentPath === ('/section/' + section.slug) ? ' active' : '' %>" href="/section/<%= section.slug %>"><%= section.title %></a>
+                </li>
+              <% }) %>
+              <% if (typeof user !== 'undefined' && user && user.email === 'buxxos.sv@gmail.com') { %>
+                <li class="nav-item"><a class="nav-link<%= currentPath === '/admin' ? ' active' : '' %>" href="/admin">Administración</a></li>
+              <% } %>
+            </ul>
+          </div>
+        </div>
+
+        <ul class="navbar-nav flex-row gap-3 ms-md-3 align-items-center">
+          <% if (typeof user !== 'undefined' && user && user.email === 'buxxos.sv@gmail.com') { %>
+            <li class="nav-item d-none d-md-block">
+              <a class="nav-link" href="/auth/logout"><i class="bi bi-box-arrow-right"></i>Cerrar sesión</a>
+            </li>
+          <% } %>
+          <!--
+          <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-heart"></i></a></li>
+          <li class="nav-item position-relative">
+            <a class="nav-link" href="#"><i class="bi bi-cart"></i></a>
+          </li>
+          -->
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasCategorias" aria-labelledby="offcanvasCategoriasLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="offcanvasCategoriasLabel" role="button" tabindex="0">Categorías</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div class="list-group list-group-flush">
+        <a href="/iphone-pro" class="list-group-item list-group-item-action"><i class="bi bi-apple me-2"></i>Serie iPhone Pro</a>
+        <a href="/iphone-pro-max" class="list-group-item list-group-item-action"><i class="bi bi-apple me-2"></i>Serie iPhone Pro Max</a>
+        <% (dynamicSections || []).forEach(function(section){ %>
+          <a href="/section/<%= section.slug %>" class="list-group-item list-group-item-action">
+            <i class="bi bi-tag me-2"></i><%= section.title %>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="adminLoginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Administración</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="adminLoginError" class="alert alert-danger py-2 px-3 small d-none"></div>
+          <form id="adminLoginForm">
+            <div class="mb-3">
+              <label for="adminEmail" class="form-label">Correo electrónico</label>
+              <input id="adminEmail" class="form-control" type="email" autocomplete="email" required />
+            </div>
+            <div class="mb-2">
+              <label for="adminPassword" class="form-label">Contraseña</label>
+              <div class="input-group">
+                <input id="adminPassword" class="form-control" type="password" autocomplete="current-password" required />
+                <button class="btn btn-outline-secondary" type="button" id="toggleAdminPassword">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Ingresar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function showAdminModal() {
+        if (!window.bootstrap || !bootstrap.Modal) return
+        var modalEl = document.getElementById("adminLoginModal")
+        if (!modalEl) return
+        var modal = bootstrap.Modal.getOrCreateInstance(modalEl)
+        modal.show()
+        var email = document.getElementById("adminEmail")
+        if (email) email.focus()
+      }
+
+      var label = document.getElementById("offcanvasCategoriasLabel")
+      if (label) {
+        label.addEventListener("click", function (e) {
+          e.preventDefault()
+          showAdminModal()
+        })
+        label.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault()
+            showAdminModal()
+          }
+        })
+      }
+
+      var form = document.getElementById("adminLoginForm")
+      if (form) {
+        var toggleBtn = document.getElementById("toggleAdminPassword")
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", function () {
+            var passInput = document.getElementById("adminPassword")
+            var icon = this.querySelector("i")
+            if (passInput && passInput.type === "password") {
+              passInput.type = "text"
+              icon.classList.replace("bi-eye", "bi-eye-slash")
+            } else if (passInput) {
+              passInput.type = "password"
+              icon.classList.replace("bi-eye-slash", "bi-eye")
+            }
+          })
+        }
+
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault()
+          var errorEl = document.getElementById("adminLoginError")
+          if (errorEl) errorEl.classList.add("d-none")
+
+          var email = document.getElementById("adminEmail")?.value || ""
+          var password = document.getElementById("adminPassword")?.value || ""
+
+          try {
+            var res = await fetch("/auth/admin-login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: email, password: password })
+            })
+            var data = await res.json().catch(function () { return {} })
+            if (!res.ok || !data.ok) {
+              if (errorEl) {
+                errorEl.textContent = (data && data.message) || "Credenciales incorrectas"
+                errorEl.classList.remove("d-none")
+              }
+              return
+            }
+            window.location.href = data.redirectTo || "/"
+          } catch (err) {
+            if (errorEl) {
+              errorEl.textContent = "No se pudo iniciar sesión"
+              errorEl.classList.remove("d-none")
+            }
+          }
+        })
+      }
+    })()
+  </script>

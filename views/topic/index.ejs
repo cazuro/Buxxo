@@ -1,0 +1,160 @@
+
+<%- include('../partials/header') %>
+<main class="py-0">
+  <!-- Banner Dinámico -->
+  <% if (section.bannerUrl) { %>
+    <section class="section-banner position-relative overflow-hidden mb-5">
+      <% if (section.bannerType === 'video') { %>
+        <video src="<%= section.bannerUrl %>" class="w-100 banner-media" autoplay muted loop playsinline></video>
+      <% } else { %>
+        <img src="<%= section.bannerUrl %>" class="w-100 banner-media" alt="<%= section.title %>">
+      <% } %>
+      <div class="banner-overlay d-flex align-items-center justify-content-center">
+        <h1 class="display-4 fw-bold text-white text-uppercase tracking-wider m-0 text-shadow"><%= section.title %></h1>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="py-5 bg-black mb-5">
+      <div class="container text-center">
+        <h1 class="display-4 fw-bold text-white text-uppercase tracking-wider m-0"><%= section.title %></h1>
+      </div>
+    </section>
+  <% } %>
+
+  <div class="container pb-5">
+    <div class="row g-4">
+      <% if (Array.isArray(section.products) && section.products.length > 0) { %>
+        <% section.products.forEach(function(product) { %>
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card rounded-4 shadow-sm overflow-hidden h-100 border-0 bg-white">
+              <div class="position-relative bg-light" style="height: 220px;">
+                <% const cover = (product.images && product.images[0]) ? product.images[0] : '/img/placeholder.png' %>
+                <img src="<%= cover %>" alt="<%= product.name %>" class="w-100 h-100" style="object-fit: contain;">
+              </div>
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title fw-bold mb-1"><%= product.name %></h5>
+                <div class="text-muted small mb-2">
+                  <% if (product.brand) { %>
+                    <span class="badge text-bg-light border me-1"><%= product.brand %></span>
+                  <% } %>
+                  <%= product.series || 'Modelo' %>
+                </div>
+                
+                <div class="h5 fw-bold text-primary mb-3"><%= product.price || 'Consultar' %></div>
+                
+                <% if (product.highlights && product.highlights.length > 0) { %>
+                  <ul class="list-inline text-muted small mb-3">
+                    <% product.highlights.slice(0, 3).forEach(function(h) { %>
+                      <li class="list-inline-item"><i class="bi bi-check2 me-1"></i><%= h %></li>
+                    <% }) %>
+                  </ul>
+                <% } %>
+
+                <div class="mt-auto">
+                  <a class="cssbuttons-io-button w-100" href="/producto/<%= product.slug %>" role="button">
+                    Ver más
+                    <div class="icon">
+                      <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0 0h24v24H0z" fill="none"></path>
+                        <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"></path>
+                      </svg>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="col-12 text-center py-5">
+          <div class="text-muted fs-5">Todavía no hay productos publicados en esta sección.</div>
+          <a href="/" class="btn btn-outline-primary mt-3 rounded-pill">Volver al inicio</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<style>
+  .section-banner {
+    height: 400px;
+    background: #000;
+  }
+  .banner-media {
+    height: 400px;
+    object-fit: cover;
+    filter: brightness(0.7);
+  }
+  .banner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.2);
+  }
+  .text-shadow {
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .tracking-wider {
+    letter-spacing: 0.1em;
+  }
+  
+  /* Botón estilizado similar al de iPhone */
+  .cssbuttons-io-button {
+    background: #000;
+    color: white;
+    font-family: inherit;
+    padding: 0.35em;
+    padding-left: 1.2em;
+    font-size: 17px;
+    font-weight: 500;
+    border-radius: 0.9em;
+    border: none;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    box-shadow: inset 0 0 1.6em -0.6em #714da6;
+    overflow: hidden;
+    position: relative;
+    height: 2.8em;
+    padding-right: 3.3em;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .cssbuttons-io-button .icon {
+    background: white;
+    margin-left: 1em;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.7em;
+    box-shadow: 0.1em 0.1em 0.6em 0.2em #714da6;
+    right: 0.3em;
+    height: 2.2em;
+    width: 2.2em;
+    transition: all 0.3s;
+  }
+
+  .cssbuttons-io-button:hover .icon {
+    width: calc(100% - 0.6em);
+  }
+
+  .cssbuttons-io-button .icon svg {
+    width: 1.1em;
+    transition: transform 0.3s;
+    color: #714da6;
+  }
+
+  .cssbuttons-io-button:hover .icon svg {
+    transform: translateX(0.1em);
+  }
+
+  .cssbuttons-io-button:active .icon {
+    transform: scale(0.95);
+  }
+</style>
+
+<%- include('../partials/footer') %>

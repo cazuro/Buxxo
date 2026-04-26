@@ -1,0 +1,187 @@
+<%- include('../partials/header') %>
+<% const isSection = (typeof mode !== 'undefined' && mode === 'section') %>
+<main class="py-4">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <div class="text-muted small">
+          <a href="/admin" class="text-decoration-none">Administración</a>
+          <span class="mx-2">/</span>
+          <span>Productos</span>
+        </div>
+        <h1 class="h3 m-0"><%= title %></h1>
+      </div>
+      <a class="btn btn-outline-secondary" href="/admin">Volver</a>
+    </div>
+
+    <% if (!isSection) { %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn <%= serie === 'pro' ? 'btn-primary' : 'btn-outline-primary' %> rounded-pill" href="/admin/productos?serie=pro">iPhone Pro</a>
+            <a class="btn <%= serie === 'pro-max' ? 'btn-primary' : 'btn-outline-primary' %> rounded-pill" href="/admin/productos?serie=pro-max">iPhone Pro Max</a>
+            <a class="btn <%= serie === 'todos' ? 'btn-primary' : 'btn-outline-primary' %> rounded-pill" href="/admin/productos?serie=todos">Todos</a>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (isSection) { %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Crear nuevo producto (<%= section.adminModel === 'audifonos' ? 'Audífonos' : (section.adminModel === 'celular' ? 'Celular' : 'Estándar') %>)</h2>
+          <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-danger py-2 px-3"><%= error %></div>
+          <% } %>
+          <form method="POST" action="/admin/sections/<%= section.slug %>/productos/create" enctype="multipart/form-data" class="row g-3">
+            <div class="col-12 col-lg-6">
+              <label class="form-label">Nombre</label>
+              <input name="name" class="form-control" placeholder="<%= section.adminModel === 'audifonos' ? 'Ej: AirPods Pro' : 'Ej: Motorola G84' %>" required />
+            </div>
+            <div class="col-12 col-lg-6">
+              <label class="form-label">Slug (opcional)</label>
+              <input name="slug" class="form-control" placeholder="Ej: airpods-pro" />
+            </div>
+
+            <% if (section.adminModel === 'audifonos') { %>
+              <div class="col-12 col-lg-6">
+                <label class="form-label">Modelo</label>
+                <input name="series" class="form-control" placeholder="Ej: 2da Generación" />
+              </div>
+              <div class="col-12 col-lg-6">
+                <label class="form-label">Marca</label>
+                <input name="brand" class="form-control" placeholder="Ej: Apple" />
+              </div>
+            <% } else { %>
+              <div class="col-12 col-lg-6">
+                <label class="form-label">Modelo / Serie</label>
+                <input name="series" class="form-control" value="<%= section.title %>" />
+              </div>
+            <% } %>
+
+            <div class="col-12 col-lg-6">
+              <label class="form-label">Precio (texto)</label>
+              <input name="price" class="form-control" value="Consultar" />
+            </div>
+
+            <% if (section.adminModel === 'celular') { %>
+              <div class="col-12 col-lg-4">
+                <label class="form-label">Desde ($)</label>
+                <input name="startingAt" class="form-control" type="number" min="0" step="1" />
+              </div>
+              <div class="col-12 col-lg-4">
+                <label class="form-label">Rating</label>
+                <input name="rating" class="form-control" type="number" min="0" max="5" step="0.1" />
+              </div>
+              <div class="col-12 col-lg-4">
+                <label class="form-label">Reseñas</label>
+                <input name="reviewCount" class="form-control" type="number" min="0" step="1" />
+              </div>
+            <% } %>
+
+            <div class="col-12">
+              <label class="form-label">Foto de portada</label>
+              <input class="form-control" type="file" name="cover" accept="image/*" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Fotos del producto (opcional)</label>
+              <input class="form-control" type="file" name="images" accept="image/*" multiple />
+            </div>
+
+            <hr class="my-4">
+            <h3 class="h6 mb-2">Detalles de la primera oferta</h3>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Estado</label>
+              <select name="estado" class="form-select" required>
+                <option value="Nuevo">Nuevo</option>
+                <option value="Semi nuevo">Semi nuevo</option>
+                <option value="Usado">Usado</option>
+                <option value="Desgastado">Desgastado</option>
+              </select>
+            </div>
+
+            <% if (section.adminModel === 'celular') { %>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Almacenamiento</label>
+                <select name="storage" class="form-select" required>
+                  <option value="128gb">128gb</option>
+                  <option value="256gb">256gb</option>
+                  <option value="512gb">512gb</option>
+                  <option value="1T">1T</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Color</label>
+                <input name="color" class="form-control" required />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Porcentaje de batería</label>
+                <input name="batteryHealth" class="form-control" type="number" min="0" max="100" step="1" required />
+              </div>
+            <% } %>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Precio ($)</label>
+              <input name="offerPrice" class="form-control" type="number" min="0" step="1" required />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Descripción</label>
+              <textarea name="descripcion" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="col-12 d-grid">
+              <button class="btn btn-primary">Crear</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Administración</h2>
+        <div class="row g-3">
+          <% (products || []).forEach(function (p) { %>
+            <div class="col-12 col-md-6 col-xl-4">
+              <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                  <div class="d-flex align-items-start justify-content-between gap-2">
+                    <div>
+                      <div class="fw-semibold"><%= p.name %></div>
+                      <div class="text-muted small"><%= p.series %></div>
+                    </div>
+                    <span class="badge text-bg-light"><%= (p.offers || []).length %> ofertas</span>
+                  </div>
+
+                  <div class="mt-3 d-flex flex-wrap gap-2">
+                    <span class="badge text-bg-secondary">Slug: <%= p.slug %></span>
+                    <% if (typeof p.startingAt !== 'undefined') { %>
+                      <span class="badge text-bg-secondary">Desde: $<%= p.startingAt %></span>
+                    <% } %>
+                    <% if (typeof p.rating !== 'undefined') { %>
+                      <span class="badge text-bg-secondary">★ <%= p.rating %></span>
+                    <% } %>
+                  </div>
+                </div>
+                <div class="card-footer bg-white border-0 pt-0">
+                  <div class="d-flex gap-2">
+                    <a class="btn btn-primary w-100" href="/admin/productos/<%= p.slug %>">Administrar</a>
+                    <a class="btn btn-outline-secondary" href="/producto/<%= p.slug %>" target="_blank" rel="noreferrer">Ver</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+
+          <% if (!(products || []).length) { %>
+            <div class="col-12">
+              <div class="text-muted">No hay modelos en esta sección.</div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>

@@ -1,0 +1,643 @@
+<%- include('../partials/header') %>
+<main class="py-4">
+  <div class="container">
+    <% const offers = product.offers || [] %>
+    <% const mainImage = (Array.isArray(product.images) && product.images[0]) ? product.images[0] : '' %>
+    <% const isAppleBrand = !product.brand && (String(product.series || '').toLowerCase().includes('iphone') || String(product.name || '').toLowerCase().includes('iphone')) %>
+    <% const brandPrefix = product.brand ? (product.brand + ' ') : (isAppleBrand ? 'Apple ' : '') %>
+
+    <div class="market-head">
+      <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+        <div>
+          <h1 class="market-title mb-1"><%= brandPrefix %><%= product.name %></h1>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+      <div class="col-12">
+        <div class="row g-3">
+          <% offers.forEach((o, idx) => { %>
+            <% const offerMainImage = (o && Array.isArray(o.images) && o.images[0]) ? o.images[0] : mainImage %>
+            <div class="col-12 col-md-6">
+              <div class="offer-card rounded-4 border bg-white shadow-sm p-3 h-100 js-open-product-modal" role="button" tabindex="0" data-offer-index="<%= idx %>">
+                <div class="offer-main">
+                  <div class="offer-thumb-wrap">
+                    <img src="<%= offerMainImage %>" class="offer-thumb" alt="<%= product.name %>">
+                  </div>
+
+                  <div class="offer-content">
+                    <div class="offer-chips">
+                      <% if (o.condition) { %><span class="offer-chip"><%= o.condition %></span><% } %>
+                      <% if (o.carrier) { %><span class="offer-chip"><i class="bi bi-reception-4 me-2"></i><%= o.carrier %></span><% } %>
+                      <% if (o.model) { %><span class="offer-chip"><%= o.model %></span><% } %>
+                      <% if (o.storage) { %><span class="offer-chip"><%= o.storage %></span><% } %>
+                      <% if (o.color) { %><span class="offer-chip"><span class="offer-chip-dot" style="--dot:<%= o.colorHex || '#111827' %>;"></span><%= o.color %></span><% } %>
+                    </div>
+
+                    <div class="offer-seller">
+                      <div class="offer-seller-left">
+                        <div class="offer-price ms-0"><%= o.price ? `$${o.price}` : product.price %></div>
+                      </div>
+                    </div>
+
+                    <div class="offer-seller-right d-flex flex-column mt-3" style="gap: 3px;">
+                      <a class="btn btn-primary w-100 rounded-pill py-2 js-open-product-modal" href="/auth/login" data-offer-index="<%= idx %>">Ver más</a>
+                      <% 
+                        const waText = `Hola, me interesa agendar la entrega de: ${product.name}${o.storage ? ' ' + o.storage : ''}${o.color ? ' (' + o.color + ')' : ''} por $${o.price || product.price}`;
+                        const waUrl = `https://wa.me/50300000000?text=${encodeURIComponent(waText)}`;
+                      %>
+                      <a class="btn btn-whatsapp w-100 rounded-pill py-2" href="<%= waUrl %>" target="_blank">
+                        <i class="bi bi-whatsapp me-2"></i> Agendar mi entrega
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="productQuickViewModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div class="d-flex flex-column">
+              <h5 class="modal-title mb-0" id="productQuickViewTitle"></h5>
+              <div class="small text-muted" id="productQuickViewSubtitle"></div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-4 product-quickview">
+              <div class="col-lg-6">
+                <div class="product-quickview-media">
+                  <div id="productQuickViewCarousel" class="carousel slide" data-bs-ride="false">
+                    <div class="carousel-inner" id="productQuickViewCarouselInner"></div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#productQuickViewCarousel" data-bs-slide="prev">
+                      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                      <span class="visually-hidden">Anterior</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#productQuickViewCarousel" data-bs-slide="next">
+                      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                      <span class="visually-hidden">Siguiente</span>
+                    </button>
+                  </div>
+                  <div class="product-quickview-thumbs mt-3" id="productQuickViewThumbs"></div>
+                </div>
+              </div>
+
+              <div class="col-lg-6">
+                <div class="product-quickview-info">
+                  <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                    <div class="product-quickview-price" id="productQuickViewPrice"></div>
+                    <div class="product-quickview-rating">
+                      <span class="offer-seller-stars" id="productQuickViewStars" aria-label="Calificación"></span>
+                      <span class="offer-seller-count" id="productQuickViewReviews"></span>
+                    </div>
+                  </div>
+
+                  <div class="offer-chips mt-3" id="productQuickViewChips"></div>
+
+                  <div class="mt-3" id="productQuickViewDescriptionWrap">
+                    <div class="fw-semibold mb-1">Descripción</div>
+                    <div class="text-muted" id="productQuickViewDescription"></div>
+                  </div>
+
+                  <div class="mt-4">
+                    <a class="btn btn-whatsapp w-100 rounded-pill py-2" id="productQuickViewWhatsApp" href="https://wa.me/50300000000" target="_blank">
+                      <i class="bi bi-whatsapp me-2"></i> Agendar mi entrega
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="productImageViewer" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content bg-black">
+          <div class="modal-header border-0">
+            <div class="text-white small" id="productImageViewerCounter"></div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body p-0 position-relative">
+            <div id="productImageViewerCarousel" class="carousel slide h-100" data-bs-ride="false">
+              <div class="carousel-inner h-100" id="productImageViewerInner"></div>
+              <button class="carousel-control-prev" type="button" data-bs-target="#productImageViewerCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Anterior</span>
+              </button>
+              <button class="carousel-control-next" type="button" data-bs-target="#productImageViewerCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Siguiente</span>
+              </button>
+            </div>
+            <div class="image-viewer-controls">
+              <button type="button" class="btn btn-light btn-sm" id="imageViewerZoomOut" aria-label="Alejar"><i class="bi bi-dash-lg"></i></button>
+              <button type="button" class="btn btn-light btn-sm" id="imageViewerZoomReset" aria-label="Restablecer"><i class="bi bi-aspect-ratio"></i></button>
+              <button type="button" class="btn btn-light btn-sm" id="imageViewerZoomIn" aria-label="Acercar"><i class="bi bi-plus-lg"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="application/json" id="productQuickViewData"><%- JSON.stringify({ product: { name: product.name, brandPrefix, slug: product.slug, price: product.price, description: product.description, highlights: product.highlights, specs: product.specs, images: product.images }, offers: offers }).replace(/</g, "\\u003c") %></script>
+  </div>
+</main>
+<%- include('../partials/footer') %>
+<script>
+  (function () {
+    var dataEl = document.getElementById("productQuickViewData")
+    if (!dataEl) return
+    var raw = dataEl.textContent || ""
+    var state = {}
+    try { state = JSON.parse(raw) } catch (err) { state = {} }
+    var product = state.product || {}
+    var offers = Array.isArray(state.offers) ? state.offers : []
+
+    function money(v) {
+      if (v === 0) return "$0"
+      if (v === null || v === undefined) return ""
+      if (typeof v === "number") return "$" + v
+      var s = String(v)
+      if (!s) return ""
+      return s[0] === "$" ? s : "$" + s
+    }
+
+    function clearNode(el) {
+      while (el && el.firstChild) el.removeChild(el.firstChild)
+    }
+
+    function setText(id, text) {
+      var el = document.getElementById(id)
+      if (!el) return
+      el.textContent = text || ""
+    }
+
+    function setVisible(id, visible) {
+      var el = document.getElementById(id)
+      if (!el) return
+      if (visible) el.classList.remove("d-none")
+      else el.classList.add("d-none")
+    }
+
+    function renderStars(el, rating) {
+      if (!el) return
+      clearNode(el)
+      var sr = Number(rating || 0)
+      var full = Math.max(0, Math.min(5, Math.floor(sr || 0)))
+      var half = (sr - full) >= 0.5 && full < 5
+      var empty = Math.max(0, 5 - full - (half ? 1 : 0))
+      for (var i = 0; i < full; i++) {
+        var icon = document.createElement("i")
+        icon.className = "bi bi-star-fill"
+        el.appendChild(icon)
+      }
+      if (half) {
+        var iconHalf = document.createElement("i")
+        iconHalf.className = "bi bi-star-half"
+        el.appendChild(iconHalf)
+      }
+      for (var j = 0; j < empty; j++) {
+        var iconEmpty = document.createElement("i")
+        iconEmpty.className = "bi bi-star"
+        el.appendChild(iconEmpty)
+      }
+    }
+
+    function chip(text, extraClass) {
+      var s = document.createElement("span")
+      s.className = "offer-chip" + (extraClass ? (" " + extraClass) : "")
+      s.textContent = text
+      return s
+    }
+
+    function openModal(offerIndex) {
+      if (!window.bootstrap || !bootstrap.Modal) return
+      var modalEl = document.getElementById("productQuickViewModal")
+      if (!modalEl) return
+      var offer = offers[offerIndex] || {}
+
+      setText("productQuickViewTitle", (product.brandPrefix || "") + (product.name || ""))
+      setText(
+        "productQuickViewSubtitle",
+        (offer.storage || "") +
+          (offer.carrier ? (" · " + offer.carrier) : "") +
+          (offer.color ? (" · " + offer.color) : "") +
+          ((offer.batteryHealth === 0 || offer.batteryHealth) ? (" · Batería " + offer.batteryHealth + "%") : "")
+      )
+      setText("productQuickViewPrice", money(offer.price || product.price))
+
+      var starsEl = document.getElementById("productQuickViewStars")
+      renderStars(starsEl, offer.sellerRating || 0)
+      setText("productQuickViewReviews", String(Number(offer.sellerReviews || 0)))
+
+      var chipsWrap = document.getElementById("productQuickViewChips")
+      clearNode(chipsWrap)
+      if (offer.condition) chipsWrap.appendChild(chip(offer.condition))
+      if (offer.carrier) {
+        var c = chip(offer.carrier)
+        var i = document.createElement("i")
+        i.className = "bi bi-reception-4 me-2"
+        c.textContent = ""
+        c.appendChild(i)
+        c.appendChild(document.createTextNode(offer.carrier))
+        chipsWrap.appendChild(c)
+      }
+      if (offer.model) chipsWrap.appendChild(chip(offer.model))
+      if (offer.storage) chipsWrap.appendChild(chip(offer.storage))
+      
+      if (offer.color) {
+        var c = chip(offer.color)
+        if (offer.colorHex) {
+          var dot = document.createElement("span")
+          dot.className = "offer-chip-dot"
+          dot.style.setProperty("--dot", offer.colorHex)
+          c.prepend(dot)
+        }
+        chipsWrap.appendChild(c)
+      }
+
+      if (offer.batteryHealth === 0 || offer.batteryHealth) chipsWrap.appendChild(chip("Batería " + offer.batteryHealth + "%"))
+      if (offer.verified) {
+        var v = chip("Verificado", "offer-chip-verified")
+        var iv = document.createElement("i")
+        iv.className = "bi bi-check2-circle me-2"
+        v.textContent = ""
+        v.appendChild(iv)
+        v.appendChild(document.createTextNode("Verificado"))
+        chipsWrap.appendChild(v)
+      }
+      if (offer.warranty) chipsWrap.appendChild(chip(offer.warranty))
+
+      var desc = offer.description || product.description || ""
+      setVisible("productQuickViewDescriptionWrap", !!desc)
+      var descEl = document.getElementById("productQuickViewDescription")
+      setText("productQuickViewDescription", desc)
+      
+      // Control de scroll para descripciones largas (>600 caracteres)
+      if (desc.length > 600) {
+        descEl.style.maxHeight = "200px"
+        descEl.style.overflowY = "auto"
+        descEl.style.paddingRight = "10px"
+        descEl.style.whiteSpace = "pre-line"
+      } else {
+        descEl.style.maxHeight = "none"
+        descEl.style.overflowY = "visible"
+        descEl.style.paddingRight = "0"
+        descEl.style.whiteSpace = "pre-line"
+      }
+
+      // Actualizar enlace de WhatsApp con información del producto
+      var waMsg = encodeURIComponent("Hola, me interesa agendar la entrega de: " + product.name + (offer.storage ? " " + offer.storage : "") + (offer.color ? " (" + offer.color + ")" : "") + " por $" + (offer.price || product.price))
+      document.getElementById("productQuickViewWhatsApp").href = "https://wa.me/50300000000?text=" + waMsg
+
+      var imgs = Array.isArray(offer.images) ? offer.images.filter(Boolean) : []
+      if (!imgs.length) imgs = Array.isArray(product.images) ? product.images.filter(Boolean) : []
+      if (!imgs.length && product.images) imgs = [product.images]
+
+      var inner = document.getElementById("productQuickViewCarouselInner")
+      var thumbs = document.getElementById("productQuickViewThumbs")
+      clearNode(inner)
+      clearNode(thumbs)
+
+      imgs.forEach(function (src, i) {
+        var item = document.createElement("div")
+        item.className = "carousel-item" + (i === 0 ? " active" : "")
+        var img = document.createElement("img")
+        img.className = "d-block w-100 product-quickview-img js-open-image-viewer"
+        img.src = src
+        img.alt = product.name || "Producto"
+        img.setAttribute("data-viewer-index", String(i))
+        img.setAttribute("draggable", "false")
+        item.appendChild(img)
+        inner.appendChild(item)
+
+        var btn = document.createElement("button")
+        btn.type = "button"
+        btn.className = "product-quickview-thumb" + (i === 0 ? " is-active" : "")
+        btn.setAttribute("aria-label", "Ver foto " + (i + 1))
+        btn.addEventListener("click", function () {
+          var carouselEl = document.getElementById("productQuickViewCarousel")
+          if (!carouselEl || !bootstrap.Carousel) return
+          var carousel = bootstrap.Carousel.getOrCreateInstance(carouselEl, { ride: false, interval: false })
+          carousel.to(i)
+        })
+        var tImg = document.createElement("img")
+        tImg.src = src
+        tImg.alt = product.name || "Producto"
+        btn.appendChild(tImg)
+        thumbs.appendChild(btn)
+      })
+
+      var carouselEl = document.getElementById("productQuickViewCarousel")
+      if (carouselEl && window.bootstrap && bootstrap.Carousel) {
+        var carousel = bootstrap.Carousel.getOrCreateInstance(carouselEl, { ride: false, interval: false })
+        try { carousel.to(0) } catch (err) {}
+        if (carouselEl._qvSlidHandler) carouselEl.removeEventListener("slid.bs.carousel", carouselEl._qvSlidHandler)
+        if (carouselEl._qvSlidHandler) carouselEl.removeEventListener("slid.bs.carousel", carouselEl._qvSlidHandler)
+        carouselEl._qvSlidHandler = function (e) {
+          var idx = (e && typeof e.to === "number") ? e.to : 0
+          var all = thumbs.querySelectorAll(".product-quickview-thumb")
+          all.forEach(function (b) { b.classList.remove("is-active") })
+          if (all[idx]) all[idx].classList.add("is-active")
+        }
+        carouselEl.addEventListener("slid.bs.carousel", carouselEl._qvSlidHandler)
+
+        var controls = carouselEl.querySelectorAll(".carousel-control-prev, .carousel-control-next")
+        controls.forEach(function (c) {
+          if (imgs.length > 1) c.classList.remove("d-none")
+          else c.classList.add("d-none")
+        })
+      }
+
+      var modal = bootstrap.Modal.getOrCreateInstance(modalEl)
+      modal.show()
+
+      currentViewerImages = imgs
+    }
+
+    var currentViewerImages = []
+    var viewerScale = 1
+    var viewerTx = 0
+    var viewerTy = 0
+    var viewerPointerId = null
+    var viewerStartX = 0
+    var viewerStartY = 0
+    var viewerStartTx = 0
+    var viewerStartTy = 0
+
+    function clamp(n, min, max) {
+      return Math.max(min, Math.min(max, n))
+    }
+
+    function getActiveViewerImg() {
+      var activeItem = document.querySelector("#productImageViewerInner .carousel-item.active")
+      if (!activeItem) return null
+      return activeItem.querySelector("img")
+    }
+
+    function applyViewerTransform() {
+      var img = getActiveViewerImg()
+      if (!img) return
+      img.style.transform = "translate(" + viewerTx + "px," + viewerTy + "px) scale(" + viewerScale + ")"
+    }
+
+    function resetViewerTransform() {
+      viewerScale = 1
+      viewerTx = 0
+      viewerTy = 0
+      applyViewerTransform()
+    }
+
+    function setViewerCounter(idx, total) {
+      var el = document.getElementById("productImageViewerCounter")
+      if (!el) return
+      if (!total) el.textContent = ""
+      else el.textContent = String(idx + 1) + " / " + String(total)
+    }
+
+    function setViewerControlsVisible(visible) {
+      var prev = document.querySelector("#productImageViewerCarousel .carousel-control-prev")
+      var next = document.querySelector("#productImageViewerCarousel .carousel-control-next")
+      if (prev) prev.style.display = visible ? "" : "none"
+      if (next) next.style.display = visible ? "" : "none"
+    }
+
+    function openImageViewer(startIndex) {
+      if (!window.bootstrap || !bootstrap.Modal) return
+      var modalEl = document.getElementById("productImageViewer")
+      var inner = document.getElementById("productImageViewerInner")
+      if (!modalEl || !inner) return
+
+      var imgs = Array.isArray(currentViewerImages) ? currentViewerImages.filter(Boolean) : []
+      if (!imgs.length) return
+
+      clearNode(inner)
+      imgs.forEach(function (src, i) {
+        var item = document.createElement("div")
+        item.className = "carousel-item h-100" + (i === 0 ? " active" : "")
+
+        var stage = document.createElement("div")
+        stage.className = "image-viewer-stage"
+
+        var img = document.createElement("img")
+        img.className = "image-viewer-img"
+        img.src = src
+        img.alt = product.name || "Foto"
+        img.setAttribute("draggable", "false")
+
+        stage.appendChild(img)
+        item.appendChild(stage)
+        inner.appendChild(item)
+      })
+
+      var carouselEl = document.getElementById("productImageViewerCarousel")
+      if (carouselEl && window.bootstrap && bootstrap.Carousel) {
+        var carousel = bootstrap.Carousel.getOrCreateInstance(carouselEl, { ride: false, interval: false })
+        var idx = Number(startIndex)
+        if (!Number.isFinite(idx)) idx = 0
+        idx = clamp(idx, 0, imgs.length - 1)
+        try { carousel.to(idx) } catch (err) {}
+        setViewerCounter(idx, imgs.length)
+        setViewerControlsVisible(imgs.length > 1)
+      }
+
+      resetViewerTransform()
+      var modal = bootstrap.Modal.getOrCreateInstance(modalEl)
+      modal.show()
+    }
+
+    function getIndexFromEl(el) {
+      if (!el) return -1
+      var v = el.getAttribute("data-offer-index")
+      var idx = Number(v)
+      if (!Number.isFinite(idx)) return -1
+      return idx
+    }
+
+    document.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(".js-open-product-modal") : null
+      if (!t) return
+      
+      // No abrir el modal si se hace clic en el botón de WhatsApp
+      if (e.target.closest(".btn-whatsapp")) return
+
+      e.preventDefault()
+      var idx = getIndexFromEl(t)
+      if (idx < 0) idx = 0
+      openModal(idx)
+    })
+
+    document.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(".js-open-image-viewer") : null
+      if (!t) return
+      e.preventDefault()
+      var i = Number(t.getAttribute("data-viewer-index"))
+      if (!Number.isFinite(i)) i = 0
+      openImageViewer(i)
+    })
+
+    var viewerEl = document.getElementById("productImageViewerCarousel")
+    if (viewerEl) {
+      viewerEl.addEventListener("slid.bs.carousel", function (e) {
+        var idx = (e && typeof e.to === "number") ? e.to : 0
+        var total = (Array.isArray(currentViewerImages) ? currentViewerImages.filter(Boolean).length : 0)
+        setViewerCounter(idx, total)
+        resetViewerTransform()
+      })
+    }
+
+    document.addEventListener("wheel", function (e) {
+      if (!e.target || !e.target.closest) return
+      var stage = e.target.closest(".image-viewer-stage")
+      if (!stage) return
+      e.preventDefault()
+      var delta = e.deltaY
+      var next = viewerScale * (delta < 0 ? 1.12 : 0.88)
+      viewerScale = clamp(next, 1, 4)
+      if (viewerScale === 1) {
+        viewerTx = 0
+        viewerTy = 0
+      }
+      applyViewerTransform()
+    }, { passive: false })
+
+    document.addEventListener("pointerdown", function (e) {
+      if (!e.target || !e.target.closest) return
+      var stage = e.target.closest(".image-viewer-stage")
+      if (!stage) return
+      if (viewerScale <= 1) return
+      var img = stage.querySelector("img")
+      if (!img) return
+      viewerPointerId = e.pointerId
+      viewerStartX = e.clientX
+      viewerStartY = e.clientY
+      viewerStartTx = viewerTx
+      viewerStartTy = viewerTy
+      img.classList.add("is-dragging")
+      try { stage.setPointerCapture(e.pointerId) } catch (err) {}
+    })
+
+    document.addEventListener("pointermove", function (e) {
+      if (viewerPointerId === null || e.pointerId !== viewerPointerId) return
+      var img = getActiveViewerImg()
+      if (!img) return
+      viewerTx = viewerStartTx + (e.clientX - viewerStartX)
+      viewerTy = viewerStartTy + (e.clientY - viewerStartY)
+      applyViewerTransform()
+    })
+
+    document.addEventListener("pointerup", function (e) {
+      if (viewerPointerId === null || e.pointerId !== viewerPointerId) return
+      viewerPointerId = null
+      var img = getActiveViewerImg()
+      if (img) img.classList.remove("is-dragging")
+    })
+
+    document.addEventListener("pointercancel", function (e) {
+      if (viewerPointerId === null || e.pointerId !== viewerPointerId) return
+      viewerPointerId = null
+      var img = getActiveViewerImg()
+      if (img) img.classList.remove("is-dragging")
+    })
+
+    document.addEventListener("dblclick", function (e) {
+      if (!e.target || !e.target.closest) return
+      var stage = e.target.closest(".image-viewer-stage")
+      if (!stage) return
+      e.preventDefault()
+      if (viewerScale === 1) viewerScale = 2
+      else {
+        viewerScale = 1
+        viewerTx = 0
+        viewerTy = 0
+      }
+      applyViewerTransform()
+    })
+
+    var zoomIn = document.getElementById("imageViewerZoomIn")
+    if (zoomIn) zoomIn.addEventListener("click", function () {
+      viewerScale = clamp(viewerScale * 1.2, 1, 4)
+      applyViewerTransform()
+    })
+    var zoomOut = document.getElementById("imageViewerZoomOut")
+    if (zoomOut) zoomOut.addEventListener("click", function () {
+      viewerScale = clamp(viewerScale / 1.2, 1, 4)
+      if (viewerScale === 1) {
+        viewerTx = 0
+        viewerTy = 0
+      }
+      applyViewerTransform()
+    })
+    var zoomReset = document.getElementById("imageViewerZoomReset")
+    if (zoomReset) zoomReset.addEventListener("click", function () {
+      resetViewerTransform()
+    })
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return
+      var t = e.target && e.target.closest ? e.target.closest(".js-open-product-modal") : null
+      if (!t || t.tagName === "A") return
+      if (!t || t.tagName === "A") return
+      e.preventDefault()
+      var idx = getIndexFromEl(t)
+      if (idx < 0) idx = 0
+      openModal(idx)
+    })
+  })()
+</script>
+</body>
+</html>
+tage = e.target.closest(".image-viewer-stage")
+      if (!stage) return
+      e.preventDefault()
+      if (viewerScale === 1) viewerScale = 2
+      else {
+        viewerScale = 1
+        viewerTx = 0
+        viewerTy = 0
+      }
+      applyViewerTransform()
+    })
+
+    var zoomIn = document.getElementById("imageViewerZoomIn")
+    if (zoomIn) zoomIn.addEventListener("click", function () {
+      viewerScale = clamp(viewerScale * 1.2, 1, 4)
+      applyViewerTransform()
+    })
+    var zoomOut = document.getElementById("imageViewerZoomOut")
+    if (zoomOut) zoomOut.addEventListener("click", function () {
+      viewerScale = clamp(viewerScale / 1.2, 1, 4)
+      if (viewerScale === 1) {
+        viewerTx = 0
+        viewerTy = 0
+      }
+      applyViewerTransform()
+    })
+    var zoomReset = document.getElementById("imageViewerZoomReset")
+    if (zoomReset) zoomReset.addEventListener("click", function () {
+      resetViewerTransform()
+    })
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return
+      var t = e.target && e.target.closest ? e.target.closest(".js-open-product-modal") : null
+      if (!t || t.tagName === "A") return
+      if (!t || t.tagName === "A") return
+      e.preventDefault()
+      var idx = getIndexFromEl(t)
+      if (idx < 0) idx = 0
+      openModal(idx)
+    })
+  })()
+</script>
+</body>
+</html>

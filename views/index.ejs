@@ -1,0 +1,274 @@
+<%- include('partials/header') %>
+  <main class="py-4">
+    <div class="container">
+      <div class="row g-3 g-lg-2 align-items-stretch">
+        <div class="col-lg-8">
+          <% const hero = banners['hero'] || { title: 'iPhone 17 Pro Max', mediaUrl: '/img/iphone17.jpg', mediaType: 'image', url: '/iphone-pro', buttonText: 'Ver más →' } %>
+          <div class="rounded-4 overflow-hidden shadow-sm hero-card bg-black position-relative banner-container">
+            <% if (hero.mediaType === 'video') { %>
+              <video data-src="<%= hero.mediaUrl %>" class="lazy-video w-100 h-100 object-cover" muted loop playsinline preload="none"></video>
+            <% } else { %>
+              <img src="<%= hero.mediaUrl %>" class="d-block w-100 h-100 object-cover object-cover-less" alt="Hero" loading="eager" />
+            <% } %>
+            
+            <div class="banner-overlay">
+              <div class="d-flex w-100 align-items-center justify-content-between">
+                <h5 class="fw-bold mb-0" style="margin-left: 9rem;"><%= hero.title || '' %></h5>
+                <a class="btn btn-outline-light btn-sm home-hero-cta ms-auto me-5" href="<%= hero.url %>"><%= hero.buttonText %></a>
+                
+              </div>
+            </div>
+            
+            <% if (user && user.email === 'buxxos.sv@gmail.com') { %>
+              <button class="btn btn-sm btn-dark position-absolute top-0 end-0 m-2 edit-banner-btn" 
+                      data-identifier="hero" 
+                      data-title="<%= hero.title %>" 
+                      data-url="<%= hero.url %>" 
+                      data-button-text="<%= hero.buttonText %>">
+                <i class="bi bi-pencil-square"></i> Editar
+              </button>
+            <% } %>
+          </div>
+        </div>
+        <div class="col-lg-4 d-flex flex-column gap-4">
+          <div class="banner-card rounded-4 overflow-hidden shadow-sm position-relative banner-container">
+            <% const b1 = banners['banner-1'] || { title: 'AirPods', mediaUrl: '/img/airpods.mp4', mediaType: 'video', url: '/accesorios', buttonText: 'Ver más →' } %>
+            <% if (b1.mediaType === 'video') { %>
+              <video data-src="<%= b1.mediaUrl %>" class="lazy-video w-100 h-100 object-cover" muted loop playsinline preload="none"></video>
+            <% } else { %>
+              <img src="<%= b1.mediaUrl %>" class="d-block w-100 h-100 object-cover" alt="Banner 1" />
+            <% } %>
+            <div class="banner-overlay">
+              <div class="d-flex w-100 align-items-center justify-content-between">
+                <h5 class="fw-bold mb-0"><%= b1.title || 'AirPods' %></h5>
+                <a class="btn btn-outline-light btn-sm ms-auto" href="<%= b1.url %>"><%= b1.buttonText %></a>
+              </div>
+            </div>
+            <% if (user && user.email === 'buxxos.sv@gmail.com') { %>
+              <button class="btn btn-sm btn-dark position-absolute top-0 end-0 m-2 edit-banner-btn" 
+                      data-identifier="banner-1" 
+                      data-title="<%= b1.title %>" 
+                      data-url="<%= b1.url %>" 
+                      data-button-text="<%= b1.buttonText %>">
+                <i class="bi bi-pencil-square"></i> Editar
+              </button>
+            <% } %>
+          </div>
+           
+           
+          <div class="banner-card rounded-4 overflow-hidden shadow-sm position-relative banner-container">
+            <% const b2 = banners['banner-2'] || { title: 'Perfumes', mediaUrl: '/img/valentino.mp4', mediaType: 'video', url: '#', buttonText: 'Ver más →' } %>
+            <% if (b2.mediaType === 'video') { %>
+              <video data-src="<%= b2.mediaUrl %>" class="lazy-video w-100 h-100 object-cover banner-video-wide" muted loop playsinline preload="none"></video>
+            <% } else { %>
+              <img src="<%= b2.mediaUrl %>" class="d-block w-100 h-100 object-cover" alt="Banner 2" />
+            <% } %>
+            <div class="banner-overlay">
+              <div class="d-flex w-100 align-items-center justify-content-between">
+                <h5 class="fw-bold mb-0"><%= b2.title || 'Perfumes' %></h5>
+                <a class="btn btn-outline-light btn-sm ms-auto" href="<%= b2.url %>"><%= b2.buttonText %></a>
+              </div>
+            </div>
+            <% if (user && user.email === 'buxxos.sv@gmail.com') { %>
+              <button class="btn btn-sm btn-dark position-absolute top-0 end-0 m-2 edit-banner-btn" 
+                      data-identifier="banner-2" 
+                      data-title="<%= b2.title %>" 
+                      data-url="<%= b2.url %>" 
+                      data-button-text="<%= b2.buttonText %>">
+                <i class="bi bi-pencil-square"></i> Editar
+              </button>
+            <% } %>
+          </div>
+        </div>
+      </div>
+   
+
+      <!-- Beneficios -->
+      <section class="mt-4">
+        <div class="p-4 bg-white rounded-4 shadow-sm benefits-container">
+          <div class="row text-center g-4">
+            <div class="col-6 col-md-3">
+              <div class="feature-icon mx-auto"><i class="bi bi-credit-card"></i></div>
+              <h6 class="mt-3 mb-1">Opciones de Pago</h6> 
+              <p class="text-muted small">Flexibles</p>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="feature-icon mx-auto"><i class="bi bi-badge-ad"></i></div>
+              <h6 class="mt-3 mb-1">Productos</h6>
+              <p class="text-muted small">Originales</p>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="feature-icon mx-auto"><i class="bi bi-headset"></i></div>
+              <h6 class="mt-3 mb-1">Asistencia</h6>
+              <p class="text-muted small">Personalizada</p>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="feature-icon mx-auto"><i class="bi bi-arrow-repeat"></i></div>
+              <h6 class="mt-3 mb-1">Devoluciones Fáciles y Rápidas
+              </h6>
+              <p class="text-muted small">Flexibles</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+ <!-- Video iphones -->
+      <div class="video-section d-flex justify-content-center align-items-center">
+        <video class="video-iphones lazy-video" data-src="/img/iphones.mp4" muted loop playsinline preload="none"></video>
+      </div>
+
+  <div class="container py-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6 d-flex justify-content-center">
+        <model-viewer 
+          class="model-viewer-phone"
+          src="/iphone_17_pro_max/scene.gltf"
+          camera-controls
+          auto-rotate
+          loading="lazy"
+          reveal="auto"
+          ar
+          alt="iPhone 17 Pro Max 3D model"
+        ></model-viewer>
+      </div>
+      <div class="col-lg-6 text-lg-end pe-lg-5">
+        <h1 class="fw-bold text-center text-lg-end mb-4 home-title">
+          <span class="text-animate buxxo-glow">Confianza de Buxxo</span>
+        </h1>
+        <ul class="list-unstyled fs-5 benefits-list">
+          <li class="mb-3 d-flex align-items-start"><i class="bi bi-cash-coin text-success me-2 mt-1"></i><div><span class="fw-semibold">Precios por tiempo limitado</span><br><span class="text-muted">Descuentos por tenporada.</span></div></li>
+          <li class="mb-3 d-flex align-items-start"><i class="bi bi-truck text-warning me-2 mt-1"></i><div><span class="fw-semibold">Envíos rápidos</span><br><span class="text-muted">A todo el país.</span></div></li>
+          <li class="mb-3 d-flex align-items-start"><i class="bi bi-headset text-info me-2 mt-1"></i><div><span class="fw-semibold">Atención personalizada</span><br><span class="text-muted">Un asesor para tu tienda.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
+  <% if (user && user.email === 'buxxos.sv@gmail.com') { %>
+    <!-- Modal para editar banners -->
+    <div class="modal fade" id="editBannerModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <form id="editBannerForm" method="POST" enctype="multipart/form-data">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Editar Contenido</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label">Título</label>
+                <input type="text" name="title" id="editTitle" class="form-control" placeholder="Ej: AirPods">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Link de destino</label>
+                <select name="url" id="editUrl" class="form-select">
+                  <option value="/">Inicio</option>
+                  <option value="/iphone-pro">iPhone Pro</option>
+                  <option value="/iphone-pro-max">iPhone Pro Max</option>
+                  <option value="/accesorios">Accesorios (Airpods)</option>
+                  <optgroup label="Secciones Dinámicas">
+                    <% dynamicSections.forEach(s => { %>
+                      <option value="/section/<%= s.slug %>"><%= s.title %></option>
+                    <% }) %>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Texto del botón</label>
+                <input type="text" name="buttonText" id="editButtonText" class="form-control" placeholder="Ej: Ver más →">
+              </div>
+              <div class="mb-3">
+                <label class="form-label d-flex justify-content-between align-items-center">
+                  Subir Foto o Video 
+                  <span class="small text-muted">1920x1080 | 1024x576</span>
+                </label>
+                <input type="file" name="media" class="form-control" accept="image/*,video/*">
+                <small class="text-muted d-block">Deja vacío para mantener el actual.</small>
+                <div class="mt-2 p-2 rounded bg-dark text-white text-center fw-bold" id="recommendedSizeBox" style="display: none; border: 1px solid #00bfff;">
+                  <span id="recommendedDimsText">1920x1080</span>
+                </div>
+                <div class="mt-2 small text-info" id="bannerSizeHint">
+                  <i class="bi bi-info-circle"></i> <strong>Optimización:</strong> El sistema adaptará tu archivo automáticamente al formato 16:9.
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document.querySelectorAll('.edit-banner-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const id = this.dataset.identifier;
+          const title = this.dataset.title;
+          const url = this.dataset.url;
+          const btnText = this.dataset.buttonText;
+          
+          document.getElementById('editBannerForm').action = `/admin/banners/${id}/update`;
+          document.getElementById('editTitle').value = title;
+          document.getElementById('editUrl').value = url;
+          document.getElementById('editButtonText').value = btnText;
+
+          // Mostrar dimensiones específicas debajo del texto small
+          const sizeBox = document.getElementById('recommendedSizeBox');
+          const dimsText = document.getElementById('recommendedDimsText');
+          sizeBox.style.display = 'block';
+          
+          if (id === 'hero') {
+            dimsText.innerText = '1920x1080';
+          } else {
+            dimsText.innerText = '1024x576';
+          }
+          
+          new bootstrap.Modal(document.getElementById('editBannerModal')).show();
+        });
+      });
+    </script>
+  <% } %>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const lazyVideos = [].slice.call(document.querySelectorAll("video.lazy-video"));
+
+      if ("IntersectionObserver" in window) {
+        let videoObserver = new IntersectionObserver(function(entries, observer) {
+          entries.forEach(function(video) {
+            if (video.isIntersecting) {
+              const videoElement = video.target;
+              
+              if (videoElement.dataset.src) {
+                videoElement.src = videoElement.dataset.src;
+              }
+
+              // Si tuviera elementos <source>
+              const sources = videoElement.querySelectorAll("source");
+              sources.forEach(source => {
+                if (source.dataset.src) source.src = source.dataset.src;
+              });
+
+              videoElement.load();
+              videoElement.play().catch(e => console.log("Autoplay prevented"));
+              videoElement.classList.remove("lazy-video");
+              videoObserver.unobserve(videoElement);
+            }
+          });
+        });
+
+        lazyVideos.forEach(function(lazyVideo) {
+          videoObserver.observe(lazyVideo);
+        });
+      }
+    });
+  </script>
+
+<%- include('partials/footer') %>
+</body>
+</html>
